@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Операция: День рождения — Для Ники</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-card: rgba(16, 15, 19, 0.78);
+      --ivory: #f4efe6;
+      --muted: #a69f92;
+      --muted-dark: #746e63;
+      --gold: #d4af37;
+      --gold-light: #f2dfa0;
+      --gold-soft: rgba(212, 175, 55, 0.1);
+      --border: rgba(212, 175, 55, 0.24);
+      --border-strong: rgba(212, 175, 55, 0.48);
+      --radius: 22px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ivory);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.6;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.12), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 65%, rgba(212, 175, 55, 0.06), transparent 60%),
+        var(--bg);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body.locked {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* Ambient floating gold sparks */
+    #sparksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+
+    /* Subtle noise vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle at center, transparent 45%, rgba(0, 0, 0, 0.58) 100%);
+    }
+
+    /* Screen flash on shot */
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(247, 232, 176, 0.95) 0%, rgba(212, 175, 55, 0.45) 45%, rgba(9, 9, 11, 0) 80%);
+    }
+
+    .flash-layer.active {
+      animation: shotFlash 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shotFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    /* Floating sound toggle */
+    .sound-btn {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 90;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(12, 12, 15, 0.72);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      color: var(--gold-light);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--gold);
+      background: rgba(24, 21, 14, 0.85);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    .sound-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Splash / reveal overlay */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14), rgba(9, 9, 11, 0.96) 58%),
+        #070709;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    .splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 22px;
+      opacity: 0.9;
+    }
+
+    .scope-trigger {
+      position: relative;
+      width: min(260px, 68vw);
+      aspect-ratio: 1 / 1;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+
+    .scope-trigger:hover {
+      transform: scale(1.035);
+    }
+
+    .scope-trigger:active {
+      transform: scale(0.95);
+    }
+
+    .scope-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.24));
+    }
+
+    .scope-outer-spin {
+      transform-origin: 120px 120px;
+      animation: slowSpin 26s linear infinite;
+    }
+
+    .scope-inner-spin {
+      transform-origin: 120px 120px;
+      animation: slowSpinReverse 18s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes slowSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .scope-pulse {
+      transform-origin: 120px 120px;
+      animation: centerPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes centerPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.32); opacity: 0.5; }
+    }
+
+    .scope-trigger.fired .scope-svg {
+      animation: recoilPop 0.36s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes recoilPop {
+      0% { transform: scale(1); }
+      28% { transform: scale(0.86); }
+      65% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .access-stamp {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .access-stamp span {
+      display: inline-block;
+      padding: 10px 20px;
+      border: 2px solid var(--gold-light);
+      color: var(--gold-light);
+      background: rgba(9, 9, 11, 0.88);
+      font-family: var(--mono);
+      font-size: clamp(13px, 3.6vw, 17px);
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 0 36px rgba(212, 175, 55, 0.45);
+      opacity: 0;
+      transform: scale(1.85) rotate(-12deg);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .access-stamp.stamped span {
+      opacity: 1;
+      transform: scale(1) rotate(-7deg);
+    }
+
+    .splash-title {
+      font-family: var(--serif);
+      font-size: clamp(32px, 7.5vw, 48px);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ivory);
+      margin-top: 26px;
+      line-height: 1.1;
+    }
+
+    .splash-sub {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      margin-top: 10px;
+      max-width: 340px;
+    }
+
+    .open-btn {
+      margin-top: 28px;
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.06));
+      color: var(--gold-light);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 190, 0.2);
+      transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .open-btn:hover {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(212, 175, 55, 0.12));
+      border-color: var(--gold-light);
+      box-shadow: 0 16px 38px rgba(212, 175, 55, 0.18);
+    }
+
+    .open-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Content */
+    .page {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 72px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 18px 0 42px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+
+    .eyebrow::after {
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(42px, 10vw, 72px);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: 0.02em;
+      background: linear-gradient(180deg, #fff8e8 0%, #e6cb7a 58%, #b98f27 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .hero-name {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(22px, 4.8vw, 30px);
+      color: var(--ivory);
+      font-weight: 400;
+      margin-bottom: 24px;
+    }
+
+    .hero-date-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 14px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(18, 18, 22, 0.72);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--gold-light);
+    }
+
+    .hero-date-pill .dot {
+      color: var(--gold);
+      opacity: 0.6;
+    }
+
+    /* Countdown */
+    .countdown-wrap {
+      margin-top: 34px;
+    }
+
+    .countdown-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .cd-box {
+      padding: 16px 8px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(24, 22, 18, 0.85), rgba(14, 14, 17, 0.85));
+      box-shadow: inset 0 1px 0 rgba(242, 223, 160, 0.08);
+    }
+
+    .cd-num {
+      font-family: var(--serif);
+      font-size: clamp(30px, 7.2vw, 44px);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--gold-light);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cd-unit {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cd-done {
+      font-family: var(--serif);
+      font-size: 26px;
+      color: var(--gold-light);
+      margin-top: 8px;
+    }
+
+    /* Divider */
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 46px 0 36px;
+      color: var(--gold);
+      opacity: 0.65;
+    }
+
+    .ornament::before,
+    .ornament::after {
+      content: '';
+      height: 1px;
+      flex: 1;
+      max-width: 160px;
+      background: linear-gradient(90deg, transparent, var(--border-strong));
+    }
+
+    .ornament::after {
+      background: linear-gradient(90deg, var(--border-strong), transparent);
+    }
+
+    .ornament-diamond {
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--gold);
+      transform: rotate(45deg);
+    }
+
+    /* Cards & Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      padding: 30px 26px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(242, 223, 160, 0.48), transparent);
+      pointer-events: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .section-code {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 6vw, 38px);
+      font-weight: 500;
+      color: var(--ivory);
+      line-height: 1.1;
+    }
+
+    /* Greeting letter */
+    .letter-text {
+      font-family: var(--serif);
+      font-size: clamp(21px, 4.5vw, 26px);
+      font-weight: 400;
+      line-height: 1.48;
+      color: #f8f3e8;
+      margin-bottom: 22px;
+    }
+
+    .letter-sign {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .letter-sign strong {
+      color: var(--gold-light);
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    /* Dossier meta grid */
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .meta-item {
+      padding: 15px 16px;
+      border-radius: 14px;
+      background: rgba(10, 10, 13, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+    }
+
+    .meta-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ivory);
+    }
+
+    .meta-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      padding-left: 28px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 14px;
+      bottom: 14px;
+      width: 1px;
+      background: linear-gradient(180deg, var(--gold), rgba(212, 175, 55, 0.2));
+    }
+
+    .stage {
+      position: relative;
+    }
+
+    .stage-marker {
+      position: absolute;
+      left: -28px;
+      top: 28px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14);
+    }
+
+    .stage-time {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--gold-light);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--gold-soft);
+      margin-bottom: 14px;
+    }
+
+    .stage-title {
+      font-family: var(--serif);
+      font-size: clamp(26px, 5.5vw, 33px);
+      font-weight: 500;
+      color: var(--ivory);
+      line-height: 1.12;
+      margin-bottom: 6px;
+    }
+
+    .stage-subtitle {
+      font-size: 13px;
+      color: var(--gold);
+      font-weight: 400;
+      margin-bottom: 14px;
+      letter-spacing: 0.03em;
+    }
+
+    .stage-address {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .stage-address strong {
+      color: var(--ivory);
+      font-weight: 500;
+    }
+
+    /* Program specs */
+    .program-box {
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      background: rgba(9, 9, 12, 0.65);
+      padding: 18px;
+      margin: 16px 0 20px;
+    }
+
+    .program-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+    }
+
+    .program-name {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+
+    .program-stats {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .weapon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .weapon-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.12);
+    }
+
+    .weapon-qty {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .weapon-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ivory);
+      line-height: 1.45;
+    }
+
+    .weapon-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--gold);
+      margin-top: 5px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e5c667 0%, #c89d2a 100%);
+      color: #0b0a08;
+      border: 1px solid #f0d788;
+      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.22);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 14px 32px rgba(212, 175, 55, 0.34);
+      filter: brightness(1.05);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gold-light);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.12);
+      border-color: var(--gold-light);
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Interactive Target */
+    .target-section {
+      text-align: center;
+    }
+
+    .target-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 440px;
+      margin: 0 auto 22px;
+    }
+
+    .target-hud {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px 26px;
+      margin-bottom: 20px;
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hud-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hud-val {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--gold-light);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ammo-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 33px;
+    }
+
+    .bullet {
+      width: 9px;
+      height: 22px;
+      border-radius: 5px 5px 2px 2px;
+      background: linear-gradient(180deg, #f3dfa0 0%, #c89d2a 55%, #8d6d19 100%);
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.28);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .bullet.spent {
+      opacity: 0.18;
+      transform: translateY(4px) scaleY(0.8);
+      box-shadow: none;
+    }
+
+    .target-board {
+      position: relative;
+      width: min(310px, 82vw);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      cursor: crosshair;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 175, 55, 0.25);
+    }
+
+    .target-board.hit {
+      animation: boardRecoil 0.22s ease-out;
+    }
+
+    @keyframes boardRecoil {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.975); }
+      100% { transform: scale(1); }
+    }
+
+    .target-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .hole {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      margin-left: -6.5px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #020202 35%, #2a2417 68%, #f0d788 86%, transparent 100%);
+      box-shadow: 0 0 10px rgba(242, 223, 160, 0.55);
+      pointer-events: none;
+      animation: holeIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    }
+
+    @keyframes holeIn {
+      from { transform: scale(0.3); opacity: 0.4; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .score-pop {
+      position: absolute;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gold-light);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      animation: floatUp 0.95s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -100%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -220%) scale(0.95); }
+    }
+
+    .target-status {
+      min-height: 24px;
+      font-family: var(--serif);
+      font-size: 20px;
+      color: var(--gold-light);
+      margin-bottom: 18px;
+    }
+
+    /* Footer */
+    .actions-final {
+      text-align: center;
+      margin-top: 32px;
+    }
+
+    .actions-final .btn-row {
+      justify-content: center;
+    }
+
+    .calendar-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted-dark);
+      min-height: 18px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 52px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(212, 175, 55, 0.14);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted-dark);
+    }
+
+    footer span {
+      color: var(--gold);
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        padding: 66px 16px 48px;
+      }
+      .card {
+        padding: 24px 18px;
+      }
+      .dossier-grid {
+        grid-template-columns: 1fr;
+      }
+      .countdown-grid {
+        gap: 8px;
+      }
+      .cd-box {
+        padding: 13px 6px 11px;
+      }
+      .timeline {
+        padding-left: 22px;
+      }
+      .timeline::before {
+        left: 5px;
+      }
+      .stage-marker {
+        left: -22px;
+        width: 12px;
+        height: 12px;
+      }
+      .btn-row .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scope-outer-spin, .scope-inner-spin, .scope-pulse {
+        animation: none;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="locked">
+  <canvas id="sparksCanvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="flash-layer" id="flashLayer" aria-hidden="true"></div>
+
+  <!-- Sound toggle -->
+  <button class="sound-btn" id="soundBtn" type="button" aria-label="Включить или выключить звук">
+    <svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <span id="soundLabel">Звук: вкл</span>
+  </button>
+
+  <!-- Splash screen -->
+  <div class="splash" id="splash">
+    <div class="splash-tag">Секретное досье // 17.01.2027</div>
+
+    <button class="scope-trigger" id="scopeTrigger" type="button" aria-label="Навести прицел и открыть приглашение">
+      <svg class="scope-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f7e6ac" />
+            <stop offset="50%" stop-color="#d4af37" />
+            <stop offset="100%" stop-color="#9e7a1f" />
+          </linearGradient>
+        </defs>
+        <g class="scope-outer-spin">
+          <circle cx="120" cy="120" r="108" stroke="url(#goldGrad)" stroke-width="1.2" stroke-dasharray="4 10" opacity="0.72" />
+          <circle cx="120" cy="120" r="96" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.45" />
+          <line x1="120" y1="2" x2="120" y2="22" stroke="#f2dfa0" stroke-width="1.8" />
+          <line x1="120" y1="218" x2="120" y2="238" stroke="#f2dfa0" stroke-width="1.8" />
+          <line x1="2" y1="120" x2="22" y2="120" stroke="#f2dfa0" stroke-width="1.8" />
+          <line x1="218" y1="120" x2="238" y2="120" stroke="#f2dfa0" stroke-width="1.8" />
+        </g>
+        <g class="scope-inner-spin">
+          <circle cx="120" cy="120" r="68" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="28 18" opacity="0.65" />
+        </g>
+        <circle cx="120" cy="120" r="38" stroke="#d4af37" stroke-width="1.1" opacity="0.7" />
+        <line x1="120" y1="42" x2="120" y2="96" stroke="#f2dfa0" stroke-width="1" opacity="0.85" />
+        <line x1="120" y1="144" x2="120" y2="198" stroke="#f2dfa0" stroke-width="1" opacity="0.85" />
+        <line x1="42" y1="120" x2="96" y2="120" stroke="#f2dfa0" stroke-width="1" opacity="0.85" />
+        <line x1="144" y1="120" x2="198" y2="120" stroke="#f2dfa0" stroke-width="1" opacity="0.85" />
+        <line x1="108" y1="120" x2="132" y2="120" stroke="#f2dfa0" stroke-width="0.9" opacity="0.55" />
+        <line x1="120" y1="108" x2="120" y2="132" stroke="#f2dfa0" stroke-width="0.9" opacity="0.55" />
+        <circle class="scope-pulse" cx="120" cy="120" r="5" fill="#f2dfa0" />
+      </svg>
+      <div class="access-stamp" id="accessStamp"><span>Доступ разрешён</span></div>
+    </button>
+
+    <div class="splash-title" id="splashTitle">Для Ники</div>
+    <p class="splash-sub">Нажмите на прицел или кнопку ниже, чтобы рассекретить операцию от Машули.</p>
+    <button class="open-btn" id="revealBtn" type="button">Открыть досье</button>
+  </div>
+
+  <main class="page">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="eyebrow">Секретное досье</div>
+      <h1>Операция:<br>День рождения</h1>
+      <div class="hero-name">Для агента: Ника</div>
+
+      <div class="hero-date-pill">
+        <span>17 января 2027</span>
+        <span class="dot">◆</span>
+        <span>Воскресенье</span>
+        <span class="dot">◆</span>
+        <span>Сбор в 14:40</span>
+      </div>
+
+      <div class="countdown-wrap">
+        <div class="countdown-label" id="cdLabel">До начала операции</div>
+        <div class="countdown-grid" id="countdownGrid">
+          <div class="cd-box">
+            <div class="cd-num" id="cdDays">00</div>
+            <div class="cd-unit" id="cdDaysLabel">дней</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-num" id="cdHours">00</div>
+            <div class="cd-unit" id="cdHoursLabel">часов</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-num" id="cdMins">00</div>
+            <div class="cd-unit" id="cdMinsLabel">минут</div>
+          </div>
+          <div class="cd-box">
+            <div class="cd-num" id="cdSecs">00</div>
+            <div class="cd-unit" id="cdSecsLabel">секунд</div>
+          </div>
+        </div>
+        <div class="cd-done" id="cdDone" style="display:none;">Операция началась — удачных выстрелов!</div>
+      </div>
+    </header>
+
+    <div class="ornament" aria-hidden="true"><span class="ornament-diamond"></span></div>
+
+    <!-- Dossier & Greeting -->
+    <section class="card reveal">
+      <div class="section-head">
+        <h2>Брифинг</h2>
+        <span class="section-code">Файл 01 · Поздравление</span>
+      </div>
+      <p class="letter-text">
+        «С днём рождения, Ника! Пусть по жизни все цели будут точно в яблочко,
+        рука никогда не дрожит перед большими мечтами, а каждый новый год
+        дарит поводы для красивых побед — и уютных вечеров после.»
+      </p>
+      <div class="letter-sign">
+        <span>Приказ подписан к исполнению</span>
+        <strong>С любовью, Машуля</strong>
+      </div>
+
+      <div class="dossier-grid">
+        <div class="meta-item">
+          <div class="meta-label">Агент</div>
+          <div class="meta-value">Ника</div>
+          <div class="meta-note">Главная героиня операции</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Время сбора</div>
+          <div class="meta-value">17.01.2027 · 14:40</div>
+          <div class="meta-note">Старт программы в 15:00 МСК</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Дресс-код</div>
+          <div class="meta-value">Total Black</div>
+          <div class="meta-note">Тёмный шик и уверенность</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Обязательно</div>
+          <div class="meta-value">Паспорт</div>
+          <div class="meta-note">Без него в тир не допустят</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ornament" aria-hidden="true"><span class="ornament-diamond"></span></div>
+
+    <!-- Plan / Timeline -->
+    <section class="reveal">
+      <div class="section-head" style="padding: 0 4px;">
+        <h2>План операции</h2>
+        <span class="section-code">Файл 02 · Маршрут</span>
+      </div>
+
+      <div class="timeline">
+        <!-- Stage 1 -->
+        <article class="card stage">
+          <div class="stage-marker" aria-hidden="true"></div>
+          <div class="stage-time">14:40 сбор <span>·</span> 15:00 старт</div>
+          <h3 class="stage-title">Ладожский стрелковый центр</h3>
+          <div class="stage-subtitle">Этап I · Огневой рубеж</div>
+          <p class="stage-address">
+            <strong>Адрес:</strong> Санкт-Петербург, площадь Карла Фаберже, 8Б, 195112
+          </p>
+
+          <div class="program-box">
+            <div class="program-header">
+              <div class="program-name">Программа «Длинное и короткое»</div>
+              <div class="program-stats">60 минут · 50 выстрелов на человека</div>
+            </div>
+            <div class="weapon-list">
+              <div class="weapon-item">
+                <div class="weapon-qty">×1</div>
+                <div>
+                  <div class="weapon-title">ПИСТОЛЕТ ВИКИНГ / GLOCK 17 / GLOCK 19 / BERETTA APX / CZ SHADOW 1 / GRAND POWER / АТА 9</div>
+                  <div class="weapon-meta">9×19 · 25 выстрелов</div>
+                </div>
+              </div>
+              <div class="weapon-item">
+                <div class="weapon-qty">×1</div>
+                <div>
+                  <div class="weapon-title">КАРАБИН САЙГА-9 ИЛИ NL-9</div>
+                  <div class="weapon-meta">9×19 · 25 выстрелов</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <a class="btn btn-gold" href="https://yandex.ru/maps/org/ladozhskiy_strelkovy_tsentr/23229774366?si=ne8naw46ww0uw29vkkupx20vtc" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              Открыть в Яндекс Картах
+            </a>
+          </div>
+        </article>
+
+        <!-- Stage 2 -->
+        <article class="card stage">
+          <div class="stage-marker" aria-hidden="true"></div>
+          <div class="stage-time">16:30 бронь</div>
+          <h3 class="stage-title">Нуар Лаунж</h3>
+          <div class="stage-subtitle">Этап II · Кальянная после стрельбы</div>
+          <p class="stage-address">
+            <strong>Адрес:</strong> Санкт-Петербург, Заневский проспект, 65, 195112 · этаж 2
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-outline" href="https://yandex.ru/maps/org/nuar_launzh/37984816130?si=ne8naw46ww0uw29vkkupx20vtc" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              Нуар Лаунж на карте
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="ornament" aria-hidden="true"><span class="ornament-diamond"></span></div>
+
+    <!-- Interactive Target -->
+    <section class="card target-section reveal">
+      <div class="section-head" style="justify-content:center; flex-direction:column; align-items:center; gap:6px;">
+        <span class="section-code">Файл 03 · Пристрелка</span>
+        <h2>Пробный выстрел</h2>
+      </div>
+      <p class="target-desc">Небольшая разминка перед тиром: нажимайте на мишень, чтобы сделать 5 выстрелов и проверить меткость.</p>
+      <div class="target-hud">
+        <div class="hud-stat">
+          <span class="hud-label">Очки</span>
+          <span class="hud-val" id="scoreVal">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Патроны</span>
+          <div class="ammo-row" id="ammoRow" aria-label="Оставшиеся патроны">
+            <span class="bullet"></span>
+            <span class="bullet"></span>
+            <span class="bullet"></span>
+            <span class="bullet"></span>
+            <span class="bullet"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="target-board" id="targetBoard" role="button" tabindex="0" aria-label="Интерактивная мишень">
+        <svg class="target-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="boardBg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#191712" />
+              <stop offset="100%" stop-color="#09090b" />
+            </radialGradient>
+            <radialGradient id="bullGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f7e6ac" />
+              <stop offset="65%" stop-color="#d4af37" />
+              <stop offset="100%" stop-color="#9e7a1f" />
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="98" fill="url(#boardBg)" stroke="#d4af37" stroke-width="1.2" opacity="0.95" />
+          <circle cx="100" cy="100" r="94" fill="none" stroke="rgba(212,175,55,0.28)" stroke-width="0.9" />
+          <circle cx="100" cy="100" r="76" fill="rgba(212,175,55,0.04)" stroke="rgba(212,175,55,0.34)" stroke-width="0.9" />
+          <circle cx="100" cy="100" r="60" fill="rgba(212,175,55,0.06)" stroke="rgba(212,175,55,0.42)" stroke-width="0.9" />
+          <circle cx="100" cy="100" r="44" fill="rgba(212,175,55,0.1)" stroke="rgba(212,175,55,0.55)" stroke-width="1" />
+          <circle cx="100" cy="100" r="28" fill="rgba(212,175,55,0.18)" stroke="rgba(242,223,160,0.7)" stroke-width="1.1" />
+          <circle cx="100" cy="100" r="14" fill="url(#bullGrad)" />
+          <line x1="100" y1="6" x2="100" y2="194" stroke="rgba(242,223,160,0.16)" stroke-width="0.7" />
+          <line x1="6" y1="100" x2="194" y2="100" stroke="rgba(242,223,160,0.16)" stroke-width="0.7" />
+          <text x="100" y="19" text-anchor="middle" fill="#a69f92" font-size="8" font-family="monospace">5</text>
+          <text x="100" y="36" text-anchor="middle" fill="#a69f92" font-size="8" font-family="monospace">6</text>
+          <text x="100" y="52" text-anchor="middle" fill="#c9be9f" font-size="8" font-family="monospace">7</text>
+          <text x="100" y="68" text-anchor="middle" fill="#dfcf9e" font-size="8" font-family="monospace">8</text>
+          <text x="100" y="84" text-anchor="middle" fill="#f2dfa0" font-size="8" font-family="monospace">9</text>
+          <text x="100" y="103" text-anchor="middle" fill="#14110b" font-size="9" font-weight="700" font-family="monospace">10</text>
+        </svg>
+      </div>
+
+      <div class="target-status" id="targetStatus">Нажмите на мишень — огонь!</div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-outline" id="reloadBtn" type="button">Перезарядить</button>
+      </div>
+    </section>
+
+    <!-- Final Actions -->
+    <div class="actions-final reveal">
+      <div class="btn-row">
+        <button class="btn btn-gold" id="icsBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          Добавить в календарь (.ics)
+        </button>
+        <button class="btn btn-outline" id="replayBtn" type="button">Повторить заставку</button>
+      </div>
+      <div class="calendar-hint" id="calHint">С напоминанием за 1 день до встречи</div>
+    </div>
+
+    <footer>
+      Операция: День рождения <span>◆</span> Для Ники от Машули <span>◆</span> СПб · 2027
+    </footer>
+  </main>
+
+  <script>
+    // Sound engine (Web Audio API)
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playShotSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Noise burst
+      const bufferSize = ctx.sampleRate * 0.18;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.04));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(180, now + 0.16);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+
+      // Low punch
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+      oscGain.gain.setValueAtTime(0.5, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+
+    const soundBtn = document.getElementById('soundBtn');
+    const soundLabel = document.getElementById('soundLabel');
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundLabel.textContent = soundEnabled ? 'Звук: вкл' : 'Звук: выкл';
+    });
+
+    // Splash screen logic
+    const splash = document.getElementById('splash');
+    const scopeTrigger = document.getElementById('scopeTrigger');
+    const revealBtn = document.getElementById('revealBtn');
+    const accessStamp = document.getElementById('accessStamp');
+    const flashLayer = document.getElementById('flashLayer');
+    const replayBtn = document.getElementById('replayBtn');
+    let opening = false;
+
+    function openDossier() {
+      if (opening) return;
+      opening = true;
+      playShotSound();
+
+      scopeTrigger.classList.add('fired');
+      flashLayer.classList.remove('active');
+      void flashLayer.offsetWidth;
+      flashLayer.classList.add('active');
+
+      setTimeout(() => {
+        accessStamp.classList.add('stamped');
+      }, 120);
+
+      setTimeout(() => {
+        splash.classList.add('hidden');
+        document.body.classList.remove('locked');
+        observeReveals();
+        opening = false;
+      }, 950);
+    }
+
+    scopeTrigger.addEventListener('click', openDossier);
+    revealBtn.addEventListener('click', openDossier);
+
+    replayBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scopeTrigger.classList.remove('fired');
+      accessStamp.classList.remove('stamped');
+      splash.classList.remove('hidden');
+      document.body.classList.add('locked');
+    });
+
+    // Ambient floating gold sparks
+    const canvas = document.getElementById('sparksCanvas');
+    const ctx = canvas.getContext('2d');
+    let sparks = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initSparks() {
+      resizeCanvas();
+      sparks = Array.from({ length: 45 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.6,
+        vy: -(Math.random() * 0.45 + 0.15),
+        vx: (Math.random() - 0.5) * 0.2,
+        a: Math.random() * 0.6 + 0.2
+      }));
+    }
+
+    function drawSparks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of sparks) {
+        s.y += s.vy;
+        s.x += s.vx;
+        if (s.y < -10) {
+          s.y = canvas.height + 10;
+          s.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(242, 223, 160, ${s.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawSparks);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    initSparks();
+    drawSparks();
+
+    // Scroll reveal
+    function observeReveals() {
+      const items = document.querySelectorAll('.reveal');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      items.forEach((el) => obs.observe(el));
+    }
+
+    // Countdown timer (17 Jan 2027 14:40 MSK)
+    const targetDate = new Date('2027-01-17T14:40:00+03:00').getTime();
+
+    function plural(n, one, two, five) {
+      const mod100 = Math.abs(n) % 100;
+      const mod10 = mod100 % 10;
+      if (mod100 > 10 && mod100 < 20) return five;
+      if (mod10 > 1 && mod10 < 5) return two;
+      if (mod10 === 1) return one;
+      return five;
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = targetDate - now;
+      if (diff <= 0) {
+        document.getElementById('countdownGrid').style.display = 'none';
+        document.getElementById('cdLabel').style.display = 'none';
+        document.getElementById('cdDone').style.display = 'block';
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+
+      document.getElementById('cdDaysLabel').textContent = plural(d, 'день', 'дня', 'дней');
+      document.getElementById('cdHoursLabel').textContent = plural(h, 'час', 'часа', 'часов');
+      document.getElementById('cdMinsLabel').textContent = plural(m, 'минута', 'минуты', 'минут');
+      document.getElementById('cdSecsLabel').textContent = plural(s, 'секунда', 'секунды', 'секунд');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Interactive Target
+    const targetBoard = document.getElementById('targetBoard');
+    const scoreVal = document.getElementById('scoreVal');
+    const targetStatus = document.getElementById('targetStatus');
+    const reloadBtn = document.getElementById('reloadBtn');
+    const bullets = document.querySelectorAll('#ammoRow .bullet');
+
+    let ammo = 5;
+    let score = 0;
+
+    function fireAtTarget(e) {
+      if (ammo <= 0) {
+        targetStatus.textContent = 'Патроны закончились — нажмите «Перезарядить»';
+        return;
+      }
+
+      const rect = targetBoard.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const dist = Math.hypot(x - cx, y - cy) / (rect.width / 2);
+
+      let pts = 0;
+      if (dist <= 0.14) pts = 10;
+      else if (dist <= 0.28) pts = 9;
+      else if (dist <= 0.44) pts = 8;
+      else if (dist <= 0.60) pts = 7;
+      else if (dist <= 0.76) pts = 6;
+      else if (dist <= 0.94) pts = 5;
+
+      playShotSound();
+      ammo -= 1;
+      score += pts;
+
+      bullets[ammo].classList.add('spent');
+      scoreVal.textContent = score;
+
+      targetBoard.classList.remove('hit');
+      void targetBoard.offsetWidth;
+      targetBoard.classList.add('hit');
+
+      const hole = document.createElement('div');
+      hole.className = 'hole';
+      hole.style.left = `${x}px`;
+      hole.style.top = `${y}px`;
+      targetBoard.appendChild(hole);
+
+      const pop = document.createElement('div');
+      pop.className = 'score-pop';
+      pop.style.left = `${x}px`;
+      pop.style.top = `${y}px`;
+      pop.textContent = pts === 10 ? 'Яблочко! +10' : pts > 0 ? `+${pts}` : 'Мимо';
+      targetBoard.appendChild(pop);
+      setTimeout(() => pop.remove(), 950);
+
+      if (ammo === 0) {
+        if (score >= 45) targetStatus.textContent = `Снайпер! Итог: ${score} из 50`;
+        else if (score >= 35) targetStatus.textContent = `Отличная стрельба! Итог: ${score} из 50`;
+        else targetStatus.textContent = `Разминка засчитана! Итог: ${score} из 50`;
+      } else {
+        targetStatus.textContent = pts === 10 ? 'Точно в яблочко!' : pts > 0 ? `Попадание: ${pts} очк.` : 'Чуть левее/правее!';
+      }
+    }
+
+    targetBoard.addEventListener('click', fireAtTarget);
+    reloadBtn.addEventListener('click', () => {
+      ammo = 5;
+      score = 0;
+      scoreVal.textContent = '0';
+      bullets.forEach((b) => b.classList.remove('spent'));
+      targetBoard.querySelectorAll('.hole, .score-pop').forEach((el) => el.remove());
+      targetStatus.textContent = 'Обойма полная — огонь!';
+    });
+
+    // Calendar (.ics) download
+    document.getElementById('icsBtn').addEventListener('click', () => {
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//BirthdayInvite//RU',
+        'BEGIN:VEVENT',
+        'DTSTART:20270117T114000Z',
+        'DTEND:20270117T153000Z',
+        'SUMMARY:Операция: День рождения (для Ники)',
+        'DESCRIPTION:14:40 сбор в Ладожском стрелковом центре (пл. Карла Фаберже, 8Б). 16:30 Нуар Лаунж (Заневский пр., 65, 2 этаж). Дресс-код: Total Black. Не забудь паспорт!',
+        'LOCATION:Санкт-Петербург, площадь Карла Фаберже, 8Б',
+        'BEGIN:VALARM',
+        'TRIGGER:-P1D',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Завтра операция: День рождения! Не забудь паспорт и Total Black.',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'operation-birthday-nika.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      document.getElementById('calHint').textContent = 'Файл .ics скачан — откройте его, чтобы добавить событие';
+    });
+  </script>
+</body>
+</html>
